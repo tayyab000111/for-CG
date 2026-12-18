@@ -91,17 +91,19 @@ const layerNames: Array<[Layer, string]> = [['crown', 'Crown'], ['burners', 'Bur
 
 export default function FurnaceScene(props: Props) {
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ crown: true, burners: true, steel: true, glass: true, labels: true });
+  const controls = useRef<any>(null);
   return <div className="scene" style={{ position: 'relative', overflow: 'hidden' }}>
-    <Canvas camera={{ position: [7.7, 6.8, 9.4], fov: 34 }} dpr={[1, 1.5]}>
+    <Canvas camera={{ position: [4.8, 6.2, 8.8], fov: 32 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#ffffff']} /><ambientLight intensity={1.55} />
       <directionalLight position={[5, 8, 6]} intensity={2.1} /><directionalLight position={[-5, 3, -4]} intensity={0.7} />
       <Model {...props} layers={layers} />
       <ContactShadows position={[0, -1.24, 0]} opacity={0.14} scale={13} blur={2} />
-      <OrbitControls makeDefault minDistance={7} maxDistance={18} maxPolarAngle={Math.PI / 2.02} />
+      <OrbitControls ref={controls} makeDefault minDistance={7} maxDistance={18} maxPolarAngle={Math.PI / 2.02} />
     </Canvas>
     <div aria-label="3D model layers" style={{ position: 'absolute', top: 9, left: 9, display: 'flex', flexWrap: 'wrap', gap: 5, maxWidth: '70%' }}>
       {layerNames.map(([key, label]) => <button key={key} aria-pressed={layers[key]} onClick={() => setLayers((current) => ({ ...current, [key]: !current[key] }))} style={{ border: '1px solid #e2e7ea', borderRadius: 5, padding: '4px 7px', background: layers[key] ? '#fff' : '#f2f4f5', color: '#65737e', fontSize: 9 }}>{layers[key] ? '✓ ' : ''}{label}</button>)}
     </div>
+    <button onClick={() => controls.current?.reset()} style={{ position: 'absolute', top: 9, right: 9, border: '1px solid #e2e7ea', borderRadius: 5, padding: '4px 8px', background: '#fff', color: '#65737e', fontSize: 9 }}>Reset view</button>
     <span className="scene-help">Drag to orbit · Scroll to zoom · Select a zone</span>
     <span className="scene-note">Schematic topology · not CFD · branch values share the forehearth scenario input</span>
   </div>;
